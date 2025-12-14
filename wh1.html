@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Вправа: Порівняльний ступінь прикметників</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .quiz-container {
+            width: 100%;
+            max-width: 800px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(90deg, #4b6cb7 0%, #182848 100%);
+            color: white;
+            padding: 25px 30px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        
+        .subtitle {
+            font-size: 16px;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+        
+        .progress-container {
+            padding: 20px 30px 0;
+            background: #f8f9fa;
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 15px;
+        }
+        
+        .progress {
+            height: 100%;
+            background: linear-gradient(90deg, #4b6cb7, #182848);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        .progress-text {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            color: #6c757d;
+            margin-bottom: 20px;
+        }
+        
+        .question-container {
+            padding: 0 30px 30px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .question {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border: 2px solid #e9ecef;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .question.active {
+            border-color: #4b6cb7;
+            box-shadow: 0 5px 15px rgba(75, 108, 183, 0.1);
+        }
+        
+        .question-number {
+            display: inline-block;
+            background: #4b6cb7;
+            color: white;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 32px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+        
+        .question-text {
+            font-size: 18px;
+            margin-bottom: 20px;
+            color: #2c3e50;
+            line-height: 1.5;
+        }
+        
+        .options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+        
+        @media (max-width: 600px) {
+            .options {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .option-btn {
+            padding: 14px 20px;
+            background: #f8f9fa;
+            border: 2px solid #dee2e6;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: left;
+            font-family: inherit;
+        }
+        
+        .option-btn:hover:not(.selected):not(.correct):not(.wrong) {
+            background: #e9ecef;
+            border-color: #adb5bd;
+            transform: translateY(-2px);
+        }
+        
+        .option-btn.selected {
+            border-color: #4b6cb7;
+            background: #e8f0fe;
+            color: #4b6cb7;
+            font-weight: 500;
+        }
+        
+        .option-btn.correct {
+            border-color: #28a745;
+            background: #d4edda;
+            color: #155724;
+            font-weight: 500;
+        }
+        
+        .option-btn.wrong {
+            border-color: #dc3545;
+            background: #f8d7da;
+            color: #721c24;
+            font-weight: 500;
+        }
+        
+        .feedback {
+            margin-top: 15px;
+            padding: 12px 15px;
+            border-radius: 8px;
+            font-size: 14px;
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .feedback.correct {
+            background: #d4edda;
+            color: #155724;
+            border-left: 4px solid #28a745;
+        }
+        
+        .feedback.wrong {
+            background: #f8d7da;
+            color: #721c24;
+            border-left: 4px solid #dc3545;
+        }
+        
+        .controls {
+            padding: 20px 30px;
+            background: #f8f9fa;
+            display: flex;
+            justify-content: space-between;
+            border-top: 1px solid #e9ecef;
+        }
+        
+        .control-btn {
+            padding: 12px 25px;
+            background: #6c757d;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.3s;
+            font-weight: 500;
+        }
+        
+        .control-btn:hover {
+            background: #5a6268;
+        }
+        
+        .control-btn#check-btn {
+            background: #4b6cb7;
+        }
+        
+        .control-btn#check-btn:hover {
+            background: #3a5ba0;
+        }
+        
+        .control-btn:disabled {
+            background: #adb5bd;
+            cursor: not-allowed;
+        }
+        
+        .results {
+            padding: 30px;
+            text-align: center;
+            display: none;
+        }
+        
+        .results h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 28px;
+        }
+        
+        .score-circle {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #4b6cb7, #182848);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            margin: 0 auto 25px;
+            font-size: 36px;
+            font-weight: 700;
+            box-shadow: 0 10px 20px rgba(75, 108, 183, 0.3);
+        }
+        
+        .score-text {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+        
+        .restart-btn {
+            padding: 14px 35px;
+            background: #4b6cb7;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            cursor: pointer;
+            margin-top: 20px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .restart-btn:hover {
+            background: #3a5ba0;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(75, 108, 183, 0.3);
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="quiz-container">
+        <!-- Заголовок -->
+        <div class="header">
+            <h1>Порівняльний ступінь прикметників</h1>
+            <div class="subtitle">Оберіть правильну форму прикметника</div>
+        </div>
+        
+        <!-- Прогрес бар -->
+        <div class="progress-container">
+            <div class="progress-bar">
+                <div class="progress" id="progress-bar"></div>
+            </div>
+            <div class="progress-text">
+                <span>Прогрес: <span id="current-q">1</span>/<span id="total-q">8</span></span>
+                <span>Правильних: <span id="score">0</span>/8</span>
+            </div>
+        </div>
+        
+        <!-- Контейнер з питаннями -->
+        <div class="question-container" id="questions-container">
+            <!-- Питання будуть додані через JavaScript -->
+        </div>
+        
+        <!-- Кнопки управління -->
+        <div class="controls">
+            <button class="control-btn" id="prev-btn" disabled>← Попереднє</button>
+            <button class="control-btn" id="check-btn">Перевірити відповідь</button>
+            <button class="control-btn" id="next-btn">Наступне →</button>
+        </div>
+        
+        <!-- Результати -->
+        <div class="results" id="results-container">
+            <h2>Вправа завершена! 🎉</h2>
+            <div class="score-circle">
+                <span id="final-score">0</span>
+                <span class="score-text">з 8</span>
+            </div>
+            <p id="result-message"></p>
+            <button class="restart-btn" id="restart-btn">Пройти знову</button>
+        </div>
+    </div>
+
+    <script>
+        // Дані вправи (питання з нумерацією з 1)
+        const questions = [
+            {
+                number: 1,
+                question: "A country is ______ than a city.",
+                options: ["A) cheap", "B) cheaper", "C) cheapest", "D) more cheaper"],
+                correct: 1, // B) cheaper
+                explanation: "Правильно: 'cheaper' (порівняльний ступінь від 'cheap')"
+            },
+            {
+                number: 2,
+                question: "A city is ______ than the country.",
+                options: ["A) the most exciting", "B) exciting", "C) more exciting", "D) excited"],
+                correct: 2, // C) more exciting
+                explanation: "Правильно: 'more exciting' (багатоскладовий прикметник)"
+            },
+            {
+                number: 3,
+                question: "Your class is ______ than my class.",
+                options: ["A) noisy", "B) noisiest", "C) noisier", "D) more noisy"],
+                correct: 2, // C) noisier
+                explanation: "Правильно: 'noisier' (порівняльний ступінь від 'noisy')"
+            },
+            {
+                number: 4,
+                question: "Life in a country is ______ in a city.",
+                options: ["A) slow", "B) slower than", "C) slower", "D) slowly"],
+                correct: 1, // B) slower than
+                explanation: "Правильно: 'slower than' (потрібне 'than' для порівняння)"
+            },
+            {
+                number: 5,
+                question: "Brain's car is ______ in our district.",
+                options: ["A) fast", "B) faster", "C) the fastest", "D) more fast"],
+                correct: 2, // C) the fastest
+                explanation: "Правильно: 'the fastest' (найвищий ступінь для групи)"
+            },
+            {
+                number: 6,
+                question: "Paris is ______ Madrid.",
+                options: ["A) big than", "B) bigger", "C) bigger than", "D) biggest"],
+                correct: 2, // C) bigger than
+                explanation: "Правильно: 'bigger than' (порівняльний ступінь + 'than')"
+            },
+            {
+                number: 7,
+                question: "Madrid is much ______.",
+                options: ["A) cheap", "B) cheaper", "C) cheapest", "D) the cheapest"],
+                correct: 1, // B) cheaper
+                explanation: "Правильно: 'cheaper' (після 'much' йде порівняльний ступінь)"
+            },
+            {
+                number: 8,
+                question: "Why did you leave London? You had a ______ job.",
+                options: ["A) better", "B) best", "C) gooder", "D) the best"],
+                correct: 0, // A) better
+                explanation: "Правильно: 'better' (порівняльний ступінь від 'good')"
+            }
+        ];
+        
+        // Змінні стану
+        let currentQuestionIndex = 0;
+        let userAnswers = new Array(questions.length).fill(null);
+        let score = 0;
+        let checkedCurrentQuestion = false;
+        
+        // Елементи DOM
+        const questionsContainer = document.getElementById('questions-container');
+        const progressBar = document.getElementById('progress-bar');
+        const currentQSpan = document.getElementById('current-q');
+        const totalQSpan = document.getElementById('total-q');
+        const scoreSpan = document.getElementById('score');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const checkBtn = document.getElementById('check-btn');
+        const resultsContainer = document.getElementById('results-container');
+        const finalScoreSpan = document.getElementById('final-score');
+        const resultMessage = document.getElementById('result-message');
+        const restartBtn = document.getElementById('restart-btn');
+        
+        // Ініціалізація
+        function init() {
+            totalQSpan.textContent = questions.length;
+            renderQuestions();
+            updateProgress();
+            updateButtons();
+        }
+        
+        // Відображення всіх питань
+        function renderQuestions() {
+            questionsContainer.innerHTML = '';
+            questions.forEach((q, index) => {
+                const questionElement = document.createElement('div');
+                questionElement.className = `question ${index === currentQuestionIndex ? 'active' : ''}`;
+                questionElement.innerHTML = `
+                    <div class="question-number">${q.number}</div>
+                    <div class="question-text">${q.question}</div>
+                    <div class="options">
+                        ${q.options.map((option, optIndex) => `
+                            <button class="option-btn ${userAnswers[index] === optIndex ? 'selected' : ''}" 
+                                    data-index="${optIndex}">
+                                ${option}
+                            </button>
+                        `).join('')}
+                    </div>
+                    <div class="feedback ${userAnswers[index] !== null ? (userAnswers[index] === q.correct ? 'correct' : 'wrong') : ''}" 
+                         id="feedback-${index}" style="${userAnswers[index] !== null ? 'display: block;' : ''}">
+                        ${userAnswers[index] !== null ? q.explanation : ''}
+                    </div>
+                `;
+                questionsContainer.appendChild(questionElement);
+                
+                // Додавання обробників подій для кнопок варіантів
+                const optionButtons = questionElement.querySelectorAll('.option-btn');
+                optionButtons.forEach(btn => {
+                    btn.addEventListener('click', () => selectOption(index, parseInt(btn.dataset.index)));
+                });
+            });
+            
+            // Прокрутка до поточного питання
+            const activeQuestion = document.querySelector('.question.active');
+            if (activeQuestion) {
+                activeQuestion.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+        
+        // Вибір варіанту відповіді
+        function selectOption(questionIndex, optionIndex) {
+            if (userAnswers[questionIndex] !== null) return; // Не дозволяємо змінювати після перевірки
+            
+            // Скидаємо попередній вибір для цього питання
+            const questionElement = document.querySelectorAll('.question')[questionIndex];
+            const allOptions = questionElement.querySelectorAll('.option-btn');
+            allOptions.forEach(btn => btn.classList.remove('selected'));
+            
+            // Встановлюємо новий вибір
+            allOptions[optionIndex].classList.add('selected');
+            userAnswers[questionIndex] = optionIndex;
+            checkedCurrentQuestion = false;
+            
+            // Оновлюємо кнопки
+            updateButtons();
+        }
+        
+        // Перевірка поточної відповіді
+        function checkAnswer() {
+            if (userAnswers[currentQuestionIndex] === null) {
+                alert('Будь ласка, оберіть варіант відповіді!');
+                return;
+            }
+            
+            const question = questions[currentQuestionIndex];
+            const isCorrect = userAnswers[currentQuestionIndex] === question.correct;
+            
+            // Оновлення відображення
+            const questionElement = document.querySelectorAll('.question')[currentQuestionIndex];
+            const optionButtons = questionElement.querySelectorAll('.option-btn');
+            const feedbackElement = document.getElementById(`feedback-${currentQuestionIndex}`);
+            
+            // Позначаємо правильну/неправильну відповідь
+            optionButtons.forEach((btn, index) => {
+                if (index === question.correct) {
+                    btn.classList.add('correct');
+                } else if (index === userAnswers[currentQuestionIndex] && !isCorrect) {
+                    btn.classList.add('wrong');
+                }
+                btn.classList.remove('selected');
+            });
+            
+            // Показуємо пояснення
+            feedbackElement.textContent = question.explanation;
+            feedbackElement.className = `feedback ${isCorrect ? 'correct' : 'wrong'}`;
+            feedbackElement.style.display = 'block';
+            
+            // Оновлення рахунку
+            if (isCorrect && !checkedCurrentQuestion) {
+                score++;
+                scoreSpan.textContent = score;
+            }
+            
+            checkedCurrentQuestion = true;
+            updateButtons();
+        }
+        
+        // Оновлення прогресу
+        function updateProgress() {
+            const progress = ((currentQuestionIndex + 1) / questions.length) * 100;
+            progressBar.style.width = `${progress}%`;
+            currentQSpan.textContent = currentQuestionIndex + 1;
+        }
+        
+        // Оновлення стану кнопок
+        function updateButtons() {
+            // Кнопка "Назад"
+            prevBtn.disabled = currentQuestionIndex === 0;
+            
+            // Кнопка "Перевірити"
+            checkBtn.disabled = userAnswers[currentQuestionIndex] === null || checkedCurrentQuestion;
+            
+            // Кнопка "Далі"
+            const isLastQuestion = currentQuestionIndex === questions.length - 1;
+            nextBtn.textContent = isLastQuestion ? 'Завершити' : 'Наступне →';
+            
+            // Якщо останнє питання і воно перевірене, показуємо кнопку завершення
+            if (isLastQuestion && checkedCurrentQuestion) {
+                nextBtn.textContent = 'Показати результати';
+            }
+        }
+        
+        // Наступне питання
+        function nextQuestion() {
+            if (currentQuestionIndex < questions.length - 1) {
+                currentQuestionIndex++;
+                checkedCurrentQuestion = false;
+                renderQuestions();
+                updateProgress();
+                updateButtons();
+            } else if (checkedCurrentQuestion) {
+                // Показуємо результати
+                showResults();
+            } else {
+                // Просимо перевірити останню відповідь
+                if (userAnswers[currentQuestionIndex] === null) {
+                    alert('Будь ласка, оберіть відповідь для останнього питання!');
+                    return;
+                }
+                checkAnswer();
+            }
+        }
+        
+        // Попереднє питання
+        function prevQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                checkedCurrentQuestion = userAnswers[currentQuestionIndex] !== null;
+                renderQuestions();
+                updateProgress();
+                updateButtons();
+            }
+        }
+        
+        // Показ результатів
+        function showResults() {
+            // Приховуємо основні елементи
+            document.querySelector('.progress-container').style.display = 'none';
+            document.querySelector('.question-container').style.display = 'none';
+            document.querySelector('.controls').style.display = 'none';
+            
+            // Показуємо результати
+            resultsContainer.style.display = 'block';
+            finalScoreSpan.textContent = score;
+            
+            // Формуємо повідомлення
+            let message = '';
+            if (score === questions.length) {
+                message = 'Відмінно! Ви ідеально знаєте порівняльний ступінь прикметників! 🏆';
+            } else if (score >= questions.length * 0.75) {
+                message = 'Дуже добре! Майже всі відповіді правильні! 👍';
+            } else if (score >= questions.length * 0.5) {
+                message = 'Добре! Але є над чим попрацювати. 💪';
+            } else {
+                message = 'Потрібно повторити тему порівняльного ступеня прикметників. 📚';
+            }
+            resultMessage.textContent = message;
+        }
+        
+        // Перезапуск вправи
+        function restartQuiz() {
+            // Скидаємо стан
+            currentQuestionIndex = 0;
+            userAnswers = new Array(questions.length).fill(null);
+            score = 0;
+            checkedCurrentQuestion = false;
+            
+            // Оновлюємо відображення
+            scoreSpan.textContent = '0';
+            document.querySelector('.progress-container').style.display = 'block';
+            document.querySelector('.question-container').style.display = 'block';
+            document.querySelector('.controls').style.display = 'flex';
+            resultsContainer.style.display = 'none';
+            
+            // Повторно ініціалізуємо
+            renderQuestions();
+            updateProgress();
+            updateButtons();
+        }
+        
+        // Обробники подій
+        prevBtn.addEventListener('click', prevQuestion);
+        nextBtn.addEventListener('click', nextQuestion);
+        checkBtn.addEventListener('click', checkAnswer);
+        restartBtn.addEventListener('click', restartQuiz);
+        
+        // Запуск при завантаженні
+        document.addEventListener('DOMContentLoaded', init);
+        
+        // Також дозволяємо вибір відповіді клавішами 1-4
+        document.addEventListener('keydown', (e) => {
+            if (e.key >= '1' && e.key <= '4') {
+                const optionIndex = parseInt(e.key) - 1;
+                if (optionIndex >= 0 && optionIndex < 4) {
+                    selectOption(currentQuestionIndex, optionIndex);
+                }
+            }
+        });
+    </script>
+</body>
+</html>
